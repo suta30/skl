@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelulusan SMA Taruna Widhya Garuda Bali</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS Library untuk membaca Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Canvas Confetti untuk efek kelulusan -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --navy: #0a192f;
+            --gold: #d4af37;
+            --white: #ffffff;
+            --light-gray: #f4f4f4;
+            --success: #28a745;
+            --danger: #dc3545;
+            --whatsapp: #25d366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--navy) 0%, #112240 100%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 47, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(8px);
+        }
+
+        .walker {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+
+        .section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .header-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sub-header {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .countdown-container {
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        #timer {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        #welcome-content {
+            display: none;
+        }
+
+        .btn {
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 15px 35px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: #e5c158;
+        }
+
+        .form-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            outline: none;
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .captcha-box {
+            background: rgba(212, 175, 55, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px dashed var(--gold);
+        }
+
+        .captcha-question {
+            font-weight: 700;
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .status-badge {
+            font-size: 1.5rem;
+            font-weight: 800;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 15px 0;
+        }
+
+        .lulus { color: var(--success); border: 2px solid var(--success); background: rgba(40, 167, 69, 0.1); }
+        .tidak-lulus { color: var(--danger); border: 2px solid var(--danger); background: rgba(220, 53, 69, 0.1); }
+
+        .btn-download { background: var(--success); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; }
+        .btn-download:hover { background: #218838; }
+        .btn-print { background: #007bff; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: none; font-weight: 600; font-size: 0.9rem; }
+        
+        /* --- WHATSAPP FLOATING BUTTON STYLE --- */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--whatsapp);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3);
+            z-index: 100;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .whatsapp-btn i {
+            font-size: 1.5rem;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: #20bd5a;
+            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.4);
+        }
+
+        footer { text-align: center; padding: 20px; font-size: 0.8rem; color: #8892b0; }
+
+        @media print {
+            body { background: white !important; color: black !important; }
+            .btn, #loader-overlay, footer, .form-group, .sub-header, .whatsapp-btn, #btn-back, .captcha-box { display: none !important; }
+            .card { border: 2px solid black; background: white; color: black; box-shadow: none; }
+            .status-badge { border: 2px solid black !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader-overlay">
+        <div class="walker"></div>
+        <div style="margin-top: 20px; color: var(--gold); letter-spacing: 2px; font-weight: 600;">MEMVALIDASI DATA...</div>
+    </div>
+
+    <div class="container">
+        <section id="welcome-section" class="section active">
+            <div class="card">
+                <h1 class="header-title">PENGUMUMAN KELULUSAN</h1>
+                <h2 class="sub-header">SMA TARUNA WIDHYA GARUDA BALI</h2>
+                
+                <div id="countdown-area" class="countdown-container">
+                    <p style="color: #8892b0; margin-bottom: 10px; letter-spacing: 1px;">AKSES DIBUKA DALAM:</p>
+                    <div id="timer">00 : 00 : 00</div>
+                </div>
+
+                <div id="welcome-content">
+                    <div style="text-align: justify; line-height: 1.8; color: #ccd6f6; margin-bottom: 25px; font-size: 0.95rem;">
+                        <p>Assalamu’alaikum Warahmatullahi Wabarakatuh, Salam Sejahtera bagi kita semua, Om Swastiastu, Syalom, Namo Buddhaya, Salam Kebajikan.</p><br>
+                        <p>Hari ini adalah momen bersejarah bagi perjalanan pendidikan Anda. Perjuangan selama tiga tahun di SMA Taruna Widhya Garuda Bali ini telah membentuk karakter dan kompetensi Anda sebagai Taruna/i yang berkarakter, cerdas, disiplin & berbangsa.</p><br>
+                        <p>Tetaplah rendah hati atas keberhasilan, dan tetaplah bersemangat atas segala ketetapan. Masa depan gemilang menanti Anda di luar sana. Selamat bagi yang telah berhasil.</p>
+                    </div>
+                    <div style="font-weight: 600; color: var(--gold); margin-bottom: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                        <br>Indra Gita Saragih, S.Pd., M.M<br>
+                        <span style="font-weight: 300; font-size: 0.8rem;">Kepala Sekolah</span>
+                    </div>
+                    <button id="btn-enter" class="btn" onclick="navigateTo('check-section')">MULAI PENGECEKAN</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="check-section" class="section">
+            <div class="card">
+                <h2 class="header-title" style="font-size: 1.5rem;">CEK HASIL</h2>
+                <p style="color: #8892b0; font-size: 0.85rem; margin-bottom: 20px;">Silakan masukkan NISN dan selesaikan tantangan keamanan.</p>
+
+                <div class="form-group">
+                    <label style="text-align: center;">NOMOR INDUK SISWA NASIONAL (NISN)</label>
+                    <input type="text" id="nisn-input" placeholder="10 Digit NISN" maxlength="10">
+                </div>
+
+                <div class="captcha-box">
+                    <p class="captcha-question" id="captcha-text">Loading...</p>
+                    <input type="number" id="captcha-input" placeholder="Jawab di sini">
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button id="btn-cek" class="btn" onclick="prosesCekKelulusan()">LIHAT HASIL</button>
+                    <button id="btn-back" class="btn" style="background: transparent; border: 1px solid #8892b0; color: #8892b0;" onclick="navigateTo('welcome-section')">KEMBALI</button>
+                </div>
+
+                <div id="result-area" class="result-container"></div>
+            </div>
+        </section>
+    </div>
+
+    <a href="https://wa.me/6287853801099?text=Ijin%20Pak Suta,%20saya%20Kesulitan%20Cek%20Kelulusan.Mohon Bantuannya, Terimakasih" target="_blank" class="whatsapp-btn">
+        <i class="fab fa-whatsapp"></i>
+        <span>Helpdesk</span>
+    </a>
+
+    <footer>&copy; 2026 SMA Taruna Widhya Garuda Bali - by pak suta</footer>
+
+    <script>
+        let dataKelulusan = [];
+        let captchaResult = 0;
+        const waktuBuka = new Date(2026, 1, 15, 6, 0, 0).getTime();
+
+        function generateCaptcha() {
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            const op = Math.random() > 0.5 ? '+' : '-';
+            
+            if (op === '+') {
+                captchaResult = num1 + num2;
+                document.getElementById('captcha-text').innerText = `Berapakah ${num1} + ${num2}?`;
+            } else {
+                const n1 = Math.max(num1, num2);
+                const n2 = Math.min(num1, num2);
+                captchaResult = n1 - n2;
+                document.getElementById('captcha-text').innerText = `Berapakah ${n1} - ${n2}?`;
+            }
+        }
+
+        function updateTimer() {
+            const sekarang = new Date().getTime();
+            const selisih = waktuBuka - sekarang;
+            if (selisih <= 0) {
+                document.getElementById('countdown-area').style.display = 'none';
+                document.getElementById('welcome-content').style.display = 'block';
+                return;
+            }
+            const j = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+            const d = Math.floor((selisih % (1000 * 60)) / 1000);
+            document.getElementById('timer').innerText = `${j.toString().padStart(2,'0')} : ${m.toString().padStart(2,'0')} : ${d.toString().padStart(2,'0')}`;
+            setTimeout(updateTimer, 1000);
+        }
+
+        async function loadExcelData() {
+            try {
+                // Gunakan Date.now() untuk bypass cache browser agar data Excel selalu paling baru
+                const response = await fetch('data.xlsx?v=' + Date.now());
+                const arrayBuffer = await response.arrayBuffer();
+                const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                
+                dataKelulusan = XLSX.utils.sheet_to_json(sheet).map(row => {
+                    let r = {};
+                    for (let k in row) {
+                        let val = String(row[k]).trim();
+                        let key = k.toLowerCase().trim();
+                        
+                        // Khusus untuk link, pastikan formatnya valid URL
+                        if (key === 'link' && val !== "" && !val.startsWith('http')) {
+                            val = 'https://' + val;
+                        }
+                        
+                        r[key] = val.toUpperCase();
+                        // Simpan link asli (case sensitive untuk URL)
+                        if (key === 'link') r[key] = val;
+                    }
+                    return r;
+                });
+            } catch (e) { 
+                console.error("Gagal memuat Excel"); 
+            }
+        }
+
+        window.onload = () => { 
+            loadExcelData(); 
+            updateTimer();
+            generateCaptcha();
+        };
+
+        function navigateTo(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'check-section') {
+                document.getElementById('nisn-input').value = '';
+                document.getElementById('captcha-input').value = '';
+                document.getElementById('result-area').style.display = 'none';
+                generateCaptcha();
+            }
+        }
+
+        function prosesCekKelulusan() {
+            const nisnInput = document.getElementById('nisn-input').value.trim().toUpperCase();
+            const captchaInput = parseInt(document.getElementById('captcha-input').value);
+            const resultArea = document.getElementById('result-area');
+            const loader = document.getElementById('loader-overlay');
+
+            if (!nisnInput) {
+                resultArea.innerHTML = `<div style="color:var(--gold); font-size:0.9rem; margin-top:10px;">Mohon masukkan NISN!</div>`;
+                resultArea.style.display = 'block';
+                return;
+            }
+
+            if (captchaInput !== captchaResult) {
+                resultArea.innerHTML = `<div style="color:var(--danger); font-size:0.9rem; margin-top:10px;">Jawaban matematika salah!</div>`;
+                resultArea.style.display = 'block';
+                generateCaptcha();
+                return;
+            }
+
+            loader.style.display = 'flex';
+            resultArea.style.display = 'none';
+
+            setTimeout(() => {
+                const siswa = dataKelulusan.find(s => s.nisn === nisnInput);
+                loader.style.display = 'none';
+                resultArea.style.display = 'block';
+
+                if (siswa) {
+                    const isLulus = siswa.status === "LULUS";
+                    if(isLulus) confetti();
+                    
+                    resultArea.innerHTML = `
+                        <div style="text-align:center;">
+                            <p style="font-size:0.7rem; color:#8892b0;">NAMA TARUNA/I:</p>
+                            <h3 style="color:white; margin-bottom:10px;">${siswa.nama}</h3>
+                            <div class="status-badge ${isLulus ? 'lulus' : 'tidak-lulus'}">${siswa.status}</div>
+                            <p style="font-size:0.85rem; color:#ccd6f6; margin:15px 0;">
+                                ${isLulus ? 'Selamat Anda LULUS.Keberhasilan ini adalah hasil dari kerja keras dan ketekunan Anda selama menempuh pendidikan. Semoga sukses di jenjang berikutnya! Silakan unduh SKL Anda di bawah ini.' : 'Mohon Maaf Anda TIDAK LULUS. Jangan menyerah, tetap semangat!'}
+                            </p>
+                            <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+                                ${siswa.link ? `<a href="${siswa.link}" target="_blank" class="btn-download">UNDUH SKL</a>` : ''}
+                                <button class="btn-print" onclick="window.print()">CETAK</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultArea.innerHTML = `<div style="color:var(--danger); font-size:0.9rem; margin-top:10px;">NISN tidak ditemukan! Periksa kembali nomor Anda.</div>`;
+                }
+                generateCaptcha();
+                document.getElementById('captcha-input').value = '';
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
