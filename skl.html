@@ -369,7 +369,7 @@
         async function loadExcelData() {
             try {
                 // Gunakan Date.now() untuk bypass cache browser agar data Excel selalu paling baru
-                const response = await fetch('data2.xlsx?v=' + Date.now());
+                const response = await fetch('data.xlsx?v=' + Date.now());
                 const arrayBuffer = await response.arrayBuffer();
                 const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
                 const sheet = workbook.Sheets[workbook.SheetNames[0]];
